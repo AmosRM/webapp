@@ -120,3 +120,27 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Workbench cards (app/workbench/workbench-client.tsx). */
+.wb-card {
+  --wb-card-bg: #fffdf8;
+  --wb-fg: #1a1610;
+  --wb-muted: #857a66;
+  --wb-subtle: #4a4337;
+  --wb-hairline: rgba(60, 40, 15, 0.08);
+  --wb-label: rgba(20, 30, 50, 0.55);
+  --wb-shadow: 0 1px 2px rgba(80, 55, 15, 0.05), 0 18px 50px rgba(120, 80, 20, 0.07);
+  --wb-shadow-hover: 0 1px 2px rgba(80, 55, 15, 0.06), 0 28px 70px rgba(120, 80, 20, 0.12);
+}
+
+.dark .wb-card-adaptive {
+  --wb-card-bg: oklch(0.205 0 0 / 0.9);
+  --wb-fg: oklch(0.985 0 0);
+  --wb-muted: oklch(0.65 0 0);
+  --wb-subtle: oklch(0.78 0 0);
+  --wb-hairline: oklch(1 0 0 / 10%);
+  --wb-label: oklch(0.7 0 0);
+  --wb-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 50px rgba(0, 0, 0, 0.35);
+  --wb-shadow-hover: 0 1px 2px rgba(0, 0, 0, 0.35), 0 28px 70px rgba(0, 0, 0, 0.5);
+  --wb-preview-bg: oklch(0.269 0 0);
+}

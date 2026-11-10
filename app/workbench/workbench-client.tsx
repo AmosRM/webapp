@@ -172,10 +172,15 @@ export function WorkbenchClient({ items }: { items: WorkbenchItem[] }) {
   );
 }
 
-function PromptCard({
+/* Colors come from the .wb-card variables in globals.css. `adaptive`
+   switches the card to its dark colors in dark mode (Work page); the
+   workbench itself always stays cream. */
+export function PromptCard({
   item,
+  adaptive = false,
 }: {
   item: WorkbenchItem;
+  adaptive?: boolean;
 }) {
   const [hover, setHover] = useState(false);
   const isExternal = item.href.startsWith("http");
@@ -187,18 +192,18 @@ function PromptCard({
       rel={isExternal ? "noreferrer" : undefined}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
-      className="relative flex flex-col no-underline"
+      className={`wb-card${adaptive ? " wb-card-adaptive" : ""} relative flex flex-col no-underline`}
       style={{
-        background: palette.cardBg,
+        background: "var(--wb-card-bg)",
         borderRadius: 20,
         padding: 14,
-        color: "inherit",
-        boxShadow: hover ? palette.cardShadowHover : palette.cardShadow,
+        color: "var(--wb-fg)",
+        boxShadow: hover ? "var(--wb-shadow-hover)" : "var(--wb-shadow)",
         gap: 14,
         transform: hover ? "translateY(-2px)" : "translateY(0)",
         transition:
           "transform 240ms cubic-bezier(.2,.7,.2,1), box-shadow 240ms",
-        border: `1px solid ${palette.hairline}`,
+        border: "1px solid var(--wb-hairline)",
       }}
     >
       <div
@@ -206,7 +211,7 @@ function PromptCard({
         style={{
           aspectRatio: "4 / 3",
           borderRadius: 12,
-          background: kindBg(item.kind),
+          background: `var(--wb-preview-bg, ${kindBg(item.kind)})`,
         }}
       >
         <Preview item={item} />
@@ -234,7 +239,7 @@ function PromptCard({
             style={{
               width: 22,
               height: 22,
-              color: hover ? palette.fg : palette.muted,
+              color: hover ? "var(--wb-fg)" : "var(--wb-muted)",
               transform: hover ? "translate(2px, -2px)" : "none",
               transition: "transform 240ms, color 160ms",
             }}
@@ -248,7 +253,7 @@ function PromptCard({
           style={{
             fontSize: 13.5,
             lineHeight: 1.55,
-            color: palette.subtle,
+            color: "var(--wb-subtle)",
             margin: "0 0 14px",
             textWrap: "pretty",
             display: "-webkit-box",
@@ -263,7 +268,7 @@ function PromptCard({
           <span
             className="font-mono text-[10px] font-medium uppercase"
             style={{
-              color: "rgba(20,30,50,0.55)",
+              color: "var(--wb-label)",
               letterSpacing: "0.1em",
             }}
           >
@@ -273,7 +278,7 @@ function PromptCard({
           <span
             className="font-mono text-[10px] uppercase"
             style={{
-              color: palette.muted,
+              color: "var(--wb-muted)",
               letterSpacing: "0.08em",
             }}
           >

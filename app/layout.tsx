@@ -7,8 +7,8 @@ import { Toaster } from 'sonner'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Lumino AI',
-  description: 'AI Consulting and Development Services',
+  title: 'Lumino AI Studio | Bespoke software builds',
+  description: 'Custom optimizers, document pipelines and internal tools, built fast around your team\'s expertise.',
 }
 
 export default function RootLayout({
