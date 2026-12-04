@@ -1,0 +1,31 @@
+{
+ "entry": "index.html",
+ "external": {
+  "three.js (ES modules, loaded at run time)": [
+   "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+   "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  ]
+ },
+ "files": [
+  {
+   "bytes": 271525,
+   "path": "index.html",
+   "sha256": "8d615f9eb3498f467bc21d2ac20b3a5277f1df39daf294092d72da6fe031035d"
+  },
+  {
+   "bytes": 460136,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.53 (1).jpeg",
+   "sha256": "0891814d1f7374aa5729a43e86313d429494ecc52fc94d69cbaead6c5ef9f2a1"
+  },
+  {
+   "bytes": 480441,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.54.jpeg",
+   "sha256": "768bd6d03a0b9d099b9d0616b55054d91971f77e5ff65e379b8705cd3195e957"
+  }
+ ],
+ "room": "shed",
+ "sources": {
+  "photos/WhatsApp Image 2026-12-04 at 10.15.53 (1).jpeg": "WhatsApp Image 2026-12-04 at 10.15.53 (1).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.54.jpeg": "WhatsApp Image 2026-12-04 at 10.15.54.jpeg"
+ }
+}

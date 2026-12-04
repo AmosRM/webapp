@@ -1,0 +1,127 @@
+{
+ "entry": "index.html",
+ "external": {
+  "three.js (ES modules, loaded at run time)": [
+   "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+   "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+  ]
+ },
+ "files": [
+  {
+   "bytes": 281031,
+   "path": "index.html",
+   "sha256": "95eb082a5f660a524faaf441d63896f8c529a6af6d4dbf62c02443d0fd9d642f"
+  },
+  {
+   "bytes": 39024,
+   "path": "models/Bilibili-laundry-stack.glb",
+   "sha256": "e6b1d327cc6a18ee1e169226b7b61611b049a7923d7538bccefc800741cb652b"
+  },
+  {
+   "bytes": 736875,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.45.jpeg",
+   "sha256": "2452d20af0c6d8c11deceab8ac2aca809edeec0419fa5c4a39a1c99510d7eb30"
+  },
+  {
+   "bytes": 219726,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.46.jpeg",
+   "sha256": "7be37b86aa94203330eae4c04789c89841ec0dcd0e258cbdb69d382c9b833176"
+  },
+  {
+   "bytes": 432694,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.47 (1).jpeg",
+   "sha256": "a48a32c7fd70e977441e96c3c0586173bc2963c33ecc841a6e190f1afcef7312"
+  },
+  {
+   "bytes": 300937,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.47.jpeg",
+   "sha256": "5134f86f767c9d06e603c153ecb45d08e963d931bffcb4f8c042e1ada089de6c"
+  },
+  {
+   "bytes": 421358,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.48 (1).jpeg",
+   "sha256": "4b32b867bc08202b745a4cf0ada56bd9e9807c427c7619085b1e129e1c75c62b"
+  },
+  {
+   "bytes": 252078,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.48 (2).jpeg",
+   "sha256": "6ba8f3e42e8d1038850f4cce38c0ece90cbfead8d936724628de3dd066f73eab"
+  },
+  {
+   "bytes": 257542,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.48.jpeg",
+   "sha256": "00d1663610f8c38ebc26742152327947d500883785ab0c7ece0bb35a3ed05984"
+  },
+  {
+   "bytes": 620954,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.49 (1).jpeg",
+   "sha256": "7d7593952940922a6b1f07ea96f6c5ea2c858cacce4702fafbc9af883a134636"
+  },
+  {
+   "bytes": 195792,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.49 (2).jpeg",
+   "sha256": "e0671f3511e157e720bb3046e5191948e3d3c523beb57f4350e686633c01e1f6"
+  },
+  {
+   "bytes": 312660,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.49 (3).jpeg",
+   "sha256": "a2f54d86026a0da26efe7a245b360373aa484ec98aa7090f9b978d122b9c3903"
+  },
+  {
+   "bytes": 636699,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.49.jpeg",
+   "sha256": "7609bbbf33eb430d7c4e7f484e7dc5d660fdf7f8c5a83f7f55d40d69a3729ac4"
+  },
+  {
+   "bytes": 218141,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.50 (1).jpeg",
+   "sha256": "d9c8a90453e0b628d2b2ff5570553bb88bd813c405d4550a04b3eeae6d131568"
+  },
+  {
+   "bytes": 587637,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.50 (3).jpeg",
+   "sha256": "3df19cc90b1526b8f8ec6cc00a19bd89ddca24f51198700c24d1427af6921dd3"
+  },
+  {
+   "bytes": 273269,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.50.jpeg",
+   "sha256": "39ea2f89717e301f443521489a457afcf067634e4f9fa0143e2729d0412a1ffe"
+  },
+  {
+   "bytes": 328822,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.51 (1).jpeg",
+   "sha256": "2e99c300fde5389ac430eb7e9c6e9f9cea12ef1bfe13c8ed27ed424659f66bd0"
+  },
+  {
+   "bytes": 717934,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.51 (2).jpeg",
+   "sha256": "367e308c10d712637121794b1f62a69365c7d0e1f48296a7f298cc833dfbdb76"
+  },
+  {
+   "bytes": 280677,
+   "path": "photos/WhatsApp Image 2026-12-04 at 10.15.51.jpeg",
+   "sha256": "ae891a882dd523426f97d7c6889d62f16e9f6fae092a3db2e2ff0d08634c8a31"
+  }
+ ],
+ "room": "Bilibili",
+ "sources": {
+  "models/Bilibili-laundry-stack.glb": "Bilibili/laundry-stack.glb",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.45.jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.45.jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.46.jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.46.jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.47 (1).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.47 (1).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.47.jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.47.jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.48 (1).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.48 (1).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.48 (2).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.48 (2).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.48.jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.48.jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.49 (1).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.49 (1).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.49 (2).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.49 (2).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.49 (3).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.49 (3).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.49.jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.49.jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.50 (1).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.50 (1).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.50 (3).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.50 (3).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.50.jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.50.jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.51 (1).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.51 (1).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.51 (2).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.51 (2).jpeg",
+  "photos/WhatsApp Image 2026-12-04 at 10.15.51.jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.51.jpeg"
+ }
+}

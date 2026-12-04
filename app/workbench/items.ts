@@ -14,6 +14,16 @@ export type WorkbenchItem = {
 
 export const items: WorkbenchItem[] = [
   {
+    title: "Bilibili, De Bleke",
+    href: "/bilibili",
+    kind: "tools",
+    date: "2026-12-04",
+    description:
+      "3D floor plan of Bilibili at De Bleke, with the storage shed, property notes and photographs.",
+    tags: ["Tool", "3D", "Floor plan"],
+    previewImage: "/bilibili/photos/WhatsApp Image 2026-12-04 at 10.15.45.jpeg",
+  },
+  {
     title: "Mahjong, one hand at a time",
     href: "/mahjong",
     kind: "tools",

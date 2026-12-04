@@ -41,6 +41,16 @@ const nextConfig: NextConfig = {
         permanent: false,
       },
       {
+        source: "/bilibili",
+        destination: "/bilibili/index.html",
+        permanent: false,
+      },
+      {
+        source: "/bilibili/shed",
+        destination: "/bilibili/shed/index.html",
+        permanent: false,
+      },
+      {
         source: "/mahjong",
         destination: "/mahjong/index.html",
         permanent: false,
