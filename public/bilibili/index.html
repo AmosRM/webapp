@@ -93,11 +93,12 @@ main { position:relative; display:flex; flex-direction:column; min-width:0; min-
 #suntime { min-width:3.2em; font-variant-numeric:tabular-nums; }
 
 /* the viewer: one plan and one model wrapper, each filling the viewer (side by side in Split) */
-#views { position:relative; flex:1 1 auto; min-height:0; background:var(--bg); }
+#views { --plan-share:50%; position:relative; flex:1 1 auto; min-height:0; background:var(--bg); }
 #planwrap, #modelwrap { position:absolute; inset:0; overflow:hidden; }
 #views.model #planwrap, #views.plan #modelwrap { display:none; }
-#views.split #planwrap { right:53.5%; border-right:1px solid var(--line); }
-#views.split #modelwrap { left:46.5%; }
+#views.split #planwrap { right:calc(100% - var(--plan-share)); border-right:1px solid var(--line); }
+#views.split #modelwrap { left:var(--plan-share); }
+#workspace-splitter { display:none; }
 #planwrap { background:var(--panel); }
 #modelwrap { background:#e4e2dc; }
 #plan { width:100%; height:100%; display:block; touch-action:none; user-select:none; }
@@ -201,6 +202,8 @@ body.editing #editpanel { display:block; }
 #tabs { display:flex; flex-wrap:wrap; gap:6px; }
 #tabs button { min-height:38px; }
 #note { color:var(--mute); margin:8px 0 0; font-size:12px; line-height:1.5; }
+#outsearch { display:block; width:100%; margin-bottom:8px; padding:6px 9px; background:var(--panel); border:1px solid var(--line); border-radius:6px; font-size:13px; }
+#outempty { margin:8px 0 0; }
 .selbox { background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
 .selbox .row { display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:8px; }
 .panel-section { border-top:1px solid var(--line); margin-top:22px; padding-top:16px; }
@@ -247,6 +250,28 @@ body.bare #stage { background:#000; }
   #workspace { grid-template-columns:minmax(0,1fr) 280px; }
   #toolbar { align-items:flex-start; }
   .floor-nav { flex-wrap:wrap; }
+}
+@media (min-width:861px) {
+  :root { --head-h:64px; }
+  #toolbar { min-height:60px; align-items:center; gap:8px 16px; padding:8px 16px; }
+  #toolbar button { min-height:34px; padding:5px 10px; }
+  #editpanel { padding:17px 17px 24px; }
+  #editpanel .eyebrow { margin-bottom:9px; }
+  #editpanel h2 { margin-bottom:7px; }
+  #tabs button { min-height:32px; padding:5px 9px; font-size:13px; }
+  #editpanel section, #editpanel .panel-section { margin-top:14px; padding-top:12px; }
+  #editpanel .panel-section > :not(summary) { margin-top:8px; }
+  #out { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; max-height:clamp(105px,17vh,168px); overflow-y:auto; scrollbar-gutter:stable; padding:3px; }
+  #out button { min-height:32px; min-width:0; text-align:left; line-height:1.25; padding:4px 6px; }
+  #out button:focus-visible { outline-offset:1px; }
+  #views.split #workspace-splitter { display:block; }
+  #workspace-splitter { position:absolute; z-index:5; top:0; bottom:0; left:var(--plan-share); width:14px; transform:translateX(-50%); cursor:col-resize; touch-action:none; }
+  #workspace-splitter::after { content:"⋮"; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:grid; place-items:center; width:17px; height:38px; border:1px solid var(--line); border-radius:5px; background:var(--panel); color:var(--mute); font-weight:700; }
+  #workspace-splitter:hover::after, #workspace-splitter:focus-visible::after { border-color:var(--accent); color:var(--accent); }
+}
+@media (min-width:861px) and (max-width:1320px) {
+  .toolbar-label { display:none; }
+  .floor-nav, .view-nav, #quick { gap:6px; }
 }
 /* narrow screens: header, a compact two-row toolbar, then a viewer of definite height that fills its slot; the panel follows below */
 @media (max-width:860px) {
@@ -318,7 +343,7 @@ body.bare #stage { background:#000; }
         <div class="seg" id="viewseg" role="group" aria-label="View"><button data-v="model" type="button">3D model</button><button data-v="plan" type="button">Floor plan</button><button data-v="split" type="button" class="edit-only">Split</button></div>
         <span id="quick"><button id="orbit" type="button">Reset view</button><button id="inside" type="button">Inside</button><button id="walk" type="button" aria-pressed="false" title="Walk through at eye height">Walk</button></span>
         <button id="tourbtn" type="button" class="explore-only" hidden>Tour</button>
-        <div class="menu"><button id="morebtn" type="button" aria-expanded="false" aria-controls="morepanel">More</button>
+        <div class="menu"><button id="morebtn" type="button" aria-label="More" aria-expanded="false" aria-controls="morepanel">More</button>
           <div id="morepanel" hidden>
             <div id="moremobile" class="menu-group"></div>
             <div class="menu-group">
@@ -342,6 +367,7 @@ body.bare #stage { background:#000; }
         <div id="fade"></div>
         <div id="modelstatus" role="status"><div class="spin"></div><p id="modelstatusmsg">Loading the 3D model…</p><button id="retry" type="button" hidden>Try again</button></div>
       </div>
+      <div id="workspace-splitter" role="separator" tabindex="0" aria-label="Floor plan width" aria-orientation="vertical" aria-controls="planwrap" aria-valuemin="30" aria-valuemax="70" aria-valuenow="50" title="Drag to resize the floor plan. Double-click to reset."></div>
     </div>
     <div id="photoview" role="region" aria-labelledby="ptitle">
       <div id="stage"><img id="pimg" alt=""><canvas id="pcanvas"></canvas><canvas id="lcanvas"></canvas>
@@ -367,8 +393,8 @@ body.bare #stage { background:#000; }
   </aside>
   <aside id="editpanel">
     <div class="eyebrow">LAYOUT WORKSPACE</div><h2 id="optionTitle">Option</h2><nav id="tabs" aria-label="Layout options"></nav><p id="note"></p>
+    <section id="outwrap"><h2>Furniture to add</h2><input id="outsearch" type="search" aria-label="Find furniture to add" placeholder="Find furniture" autocomplete="off" hidden><div class="chips" id="out"></div><p id="outempty" class="hint" role="status" hidden>No furniture matches.</p></section>
     <section><h2>Selected object</h2><div id="sel"></div></section>
-    <section id="outwrap"><h2>Furniture to add</h2><div class="chips" id="out"></div></section>
     <details class="panel-section" open><summary id="checkhead">Spatial checks</summary><ul id="checks"></ul><div class="stats" id="stats"></div></details>
     <details class="panel-section"><summary>Finishes</summary><div class="sw" id="finishes"></div></details>
     <details class="panel-section" id="calibrationwrap"><summary>Photo calibration</summary><p class="hint">Open a photograph to adjust its model overlay.</p><div class="chips" id="editphotos"></div></details>
@@ -422,13 +448,14 @@ var CONFIG = {
   title: 'Bilibili · De Bleke',
   units: 'cm',
   storageKey: 'bilibili-de-bleke-v1',
+  constrainFurniture: true,
   houseLabel: 'Overview',
   extT: 25,
   exterior: {brick: '#60514b', frames: '#ebe8df', door: '#ece8e1'},
   finishes: {trim: '#eeeae2', ceiling: '#ece9e3'},
   light: {hemi: 0.5, envIn: 0.4, fill: 0.18},
   presentation: {
-    intro: 'Explore the De Bleke apartment in 3D, compare the furnished layout with the floor plan, and try moving furniture in Edit layout.',
+    intro: 'Explore the De Bleke apartment in 3D. Open Edit layout to try the family’s furniture.',
     coverPhoto: 'photos/WhatsApp Image 2026-12-04 at 10.15.45.jpeg',
     featuredPhotos: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
     listingUrl: 'plattegrond%20de%20bleke%20afmetingen.pdf',
@@ -447,6 +474,8 @@ var CONFIG = {
     'The drawing gives a 7.70 m inside width and a 31.28 m² living room. The apartment outline and partitions are traced from the drawing in centimetres.',
     'The bathroom elevations show a 2.67 m ceiling. The model uses that height throughout. Opening heights, window sills and finishes are approximate.',
     'Furniture sizes and positions are visually estimated from the photos and walkthrough. The hall, sitting room and kitchen cameras are fitted to visible corners. The other comparisons use approximate viewpoints.',
+    'The family layout uses the supplied furniture widths and depths, the measured cupboard heights, and the bed sizes as overall footprints. Other heights, four 48 × 55 cm dining chairs, and the cupboard door clearance are estimates.',
+    'The family layout assumes the main bedroom wardrobes and utility appliances stay. The measured clearances describe the starting positions. Check actual cabinet door swings, any extended recliner footprint, and the route for bringing in the cupboards.',
     'The hall cabinet is shortened to keep the route past the open WC door usable. The bathroom sliding panel, finishes and appliance details are simplified.',
     'The detached storage shed has its own photo-based 3D view. The patio and courtyard appear in the source references.'
   ],
@@ -512,7 +541,18 @@ var CONFIG = {
     spareTable: {name: 'Side table', type: 'table', w: 48, d: 48, h: 49, round: true, color: '#b79977'},
     hallCabinet: {name: 'Hall cabinet', type: 'dresser', w: 128, d: 44, h: 77, color: '#b1936c', color2: '#ece8db'},
     laundry: {name: 'Washer and dryer stack', type: 'washer', model: 'models/Bilibili-laundry-stack.glb', modelFit: 'stretch', w: 60, d: 62, h: 170, color: '#eae8e1'},
-    utilityFridge: {name: 'Utility refrigerator', type: 'appliance', w: 60, d: 64, h: 160, color: '#e9e7df'}
+    utilityFridge: {name: 'Utility refrigerator', type: 'appliance', w: 60, d: 64, h: 160, color: '#e9e7df'},
+    familySofa: {name: 'New sofa', type: 'sofa', w: 220, d: 100, h: 82, color: '#c7ba9e', color2: '#c7ba9e', arm: 18, pillows: 2},
+    tanChair: {name: 'Tan armchair', type: 'armchair', w: 82, d: 82, h: 108, color: '#a97148', color2: '#a66e46', finish: 'plain'},
+    yellowChair: {name: 'Mustard armchair', type: 'armchair', w: 72, d: 75, h: 110, color: '#bf8e36', color2: '#b17c2b', finish: 'plain'},
+    familyLivingCupboard: {name: 'Living room cupboard', type: 'wardrobe', w: 206, d: 40, h: 210, doors: 3, color: '#8b684e', finish: 'wood'},
+    heirloomCupboard: {name: 'Heirloom cupboard', type: 'wardrobe', w: 175, d: 60, h: 180, style: 'panelled', checkTucked: true, color: '#624333', finish: 'wood'},
+    familyTable: {name: 'Round dining table', planLabel: 'Round table', type: 'table', w: 127, d: 127, h: 75, round: true, color: '#9f7654', finish: 'wood'},
+    ...Object.fromEntries([1, 2, 3, 4].map(n => ['familyDiningChair' + n,
+      {name: 'Dining chair ' + n, type: 'chair', w: 48, d: 55, h: 84, color: '#747e73', color2: '#9ba196', tuck: true}
+    ])),
+    familyMainBed: {name: 'Large bedroom bed', type: 'bed', w: 100, d: 225, h: 70, top: 53, color: '#946e53', color2: '#8f9a8e'},
+    familySmallBed: {name: 'Small bedroom bed', type: 'bed', w: 120, d: 200, h: 70, top: 53, color: '#b29170', color2: '#a5adb0'}
   },
   layouts: [
     {
@@ -530,7 +570,22 @@ var CONFIG = {
         hallCabinet: [352, 164, 270], laundry: [736, 493, 180], utilityFridge: [672, 492, 180]
       }
     },
-    {name: 'Unfurnished', note: 'Clears movable furniture for planning while keeping the kitchen and bathroom fixtures in place.', place: {}}
+    {name: 'Unfurnished', note: 'Clears movable furniture for planning while keeping the kitchen and bathroom fixtures in place.', place: {}},
+    {
+      name: 'Family · Requested',
+      photoMarkers: false,
+      note: 'Both armchairs face the new sofa. Starting clearance is about 51 cm at the heirloom with the dining chair tucked in, and 59 cm at the living room cupboard.',
+      place: {
+        familySofa: [155, 758, 0], tanChair: [141, 962, 180], yellowChair: [242, 963, 180],
+        familyLivingCupboard: [21, 914, 270], heirloomCupboard: [739, 866, 90],
+        familyTable: [555, 869, 0], familyDiningChair1: [555, 793, 0], familyDiningChair2: [631, 869, 90],
+        familyDiningChair3: [555, 945, 180], familyDiningChair4: [479, 869, 270],
+        familyMainBed: [114, 121, 270], familySmallBed: [695, 103, 0],
+        wardrobe: [32, 309, 270], wardrobeReturn: [116, 444, 180],
+        livingLight: [148, 861, 0], diningLight: [555, 869, 0], bedLight: [170, 300, 0],
+        laundry: [736, 493, 180], utilityFridge: [672, 492, 180]
+      }
+    }
   ],
   photos: [
     {src: 'photos/WhatsApp Image 2026-12-04 at 10.15.49 (3).jpeg', label: 'Sitting room', room: 'living', at: [455, 816.9], h: 112.8, yaw: 259.1, pitch: -3, roll: 0.3, fov: 67},
@@ -843,12 +898,13 @@ function colorsOf(key) {
 const isMounted = it => it.mount != null;
 const isFlat = it => it.type === 'rug';
 const FRONT = { dresser: 36, wardrobe: 36, desk: 30, bookshelf: 24, sofa: 14, armchair: 12, counter: 36, appliance: 36, media: 24, fireplace: 16, nightstand: 0 };
+const itemSize = it => ({w: it.w, d: it.d ?? (isMounted(it) ? 3 * U : it.w), h: it.h ?? 30 * U});
 
 function pieces(fi = S.pf) {                       // placed pieces on a floor, fixed built-ins included
   const out = [];
   for (const [key, p] of Object.entries(cur().place)) {
     const it = spec(key); if (!it || floorOf(it) !== fi) continue;
-    out.push({ key, it, x: p[0], y: p[1], rot: p[2] || 0, w: it.w, d: it.d ?? (isMounted(it) ? 3 * U : it.w), h: it.h ?? 30 * U, fixed: !!locked(key), fi });
+    out.push({ key, it, x: p[0], y: p[1], rot: p[2] || 0, ...itemSize(it), fixed: !!locked(key), fi });
   }
   for (const f of (FL[fi].fixed || [])) out.push({ key: 'fixed:' + FL[fi].id + ':' + (f.id || f.name), it: f, x: f.c[0], y: f.c[1], rot: f.rot || 0, w: f.w, d: f.d ?? f.w, h: f.h ?? 30 * U, fixed: true, fi });
   return out;
@@ -965,6 +1021,103 @@ function doorSegs(d, k) {                         // where a door's leaf or slid
   for (const p of d.sl.moving) { const a = Math.max(d.sl.a, p.a + p.dir * d.sl.pw * k), b = Math.min(d.sl.b, p.b + p.dir * d.sl.pw * k); if (b - a > 0.5 * U) out.push([onEdge(r, i, t0 + a), onEdge(r, i, t0 + b)]); }
   return out;
 }
+
+/* ---------- furniture movement in the editor ---------- */
+const EDIT_WALLS = new Map(), EDIT_TOL = 0.02 * U;
+function editWalls(f) {
+  if (EDIT_WALLS.has(f)) return EDIT_WALLS.get(f);
+  const walls = [], doors = [];
+  const add = (r, i, {t0, t1, y0, y1}) => {
+    if (t1 > t0 && y1 > y0) walls.push({poly: piecePoly(r, i, t0, t1), y0, y1});
+  };
+  for (const r of f.rooms.filter(r => r.walled)) r.E.forEach((_, i) => {
+    for (const p of wallPieces(f, r, i)) add(r, i, p);
+  });
+  for (const o of f.open) {
+    if (!passable(o) || o.ms.length < 2) {         // glazing and openings to unmodelled outdoor space
+      for (const {r, i, t, e} of o.ms) add(r, i, {t0: Math.max(0, t - o.w / 2), t1: Math.min(e.L, t + o.w / 2), y0: o.sill, y1: o.head});
+    } else if (hinged(o) || sliding(o)) doors.push(hinged(o) ? {o, g: doorGeom(o)} : {o, sl: slideGeom(o)});
+  }
+  const geometry = {walls, doors}; EDIT_WALLS.set(f, geometry); return geometry;
+}
+function editObstacles(f, it, height) {
+  const {walls, doors} = editWalls(f), bottom = it.mount ?? 0, top = bottom + Math.max(height, 0.5 * U);
+  const shapes = walls.filter(w => w.y0 < top - EDIT_TOL && w.y1 > bottom + EDIT_TOL).map(w => w.poly);
+  for (const d of doors) {
+    if (d.o.sill >= top || d.o.head <= bottom) continue;
+    for (const [a, b] of doorSegs(d, doorK(f, d.o))) {
+      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+      if (!l) continue;
+      const x = -dy * 0.8 * U / l, y = dx * 0.8 * U / l;
+      shapes.push([[a[0] + x, a[1] + y], [b[0] + x, b[1] + y], [b[0] - x, b[1] - y], [a[0] - x, a[1] - y]]);
+    }
+  }
+  return shapes.map(poly => ({poly, bounds: bbOf(poly)}));
+}
+function editOverlaps(obstacles, base) {
+  const [x0, y0, x1, y1] = bbOf(base);
+  return obstacles.map(({poly, bounds: [a, b, c, d]}) => x1 <= a || y1 <= b || x0 >= c || y0 >= d ? 0 : overlap(base, poly));
+}
+const editFoot = (size, [x, y, rot]) => foot({...size, x, y, rot});
+function movePlacement(key, target) {
+  const p = cur().place[key], from = [p[0], p[1], p[2] || 0];
+  let next = target, blocked = false;
+  if (C.constrainFurniture) {
+    const it = spec(key), f = FL[floorOf(it)], size = itemSize(it), obstacles = editObstacles(f, it, size.h);
+    const [x0, y0, x1, y1] = f.bb, dx = Math.max(x0, Math.min(x1, target[0])) - from[0], dy = Math.max(y0, Math.min(y1, target[1])) - from[1];
+    const angle = ((target[2] - from[2] + 540) % 360) - 180;
+    const at = t => [from[0] + dx * t, from[1] + dy * t, (from[2] + angle * t + 360) % 360];
+    const steps = Math.max(1, Math.ceil((Math.hypot(dx, dy) + Math.abs(angle) * deg * Math.hypot(size.w, size.d) / 2) / (0.6 * U)));
+    let previous = editOverlaps(obstacles, editFoot(size, from));
+    const valid = hits => hits.every((depth, i) => depth <= Math.max(EDIT_TOL, previous[i] + 1e-5)); // let older edits move out of a wall
+    for (let i = 1; i <= steps; i++) {
+      const hits = editOverlaps(obstacles, editFoot(size, at(i / steps)));
+      if (!valid(hits)) {
+        blocked = true;
+        if (angle) next = from;                    // a rotation is one action, even if the swept corner is the only collision
+        else {
+          let lo = (i - 1) / steps, hi = i / steps;
+          for (let j = 0; j < 7; j++) {
+            const mid = (lo + hi) / 2;
+            if (valid(editOverlaps(obstacles, editFoot(size, at(mid))))) lo = mid; else hi = mid;
+          }
+          next = at(lo);
+        }
+        break;
+      }
+      previous = hits;
+    }
+    if (!blocked) { next = at(1); blocked = Math.hypot(target[0] - next[0], target[1] - next[1]) > 1e-5; }
+  }
+  const changed = next.some((v, i) => Math.abs(v - from[i]) > 1e-5);
+  if (changed) { p.splice(0, 3, ...next); moved(key); }
+  return {changed, blocked};
+}
+function initialEditPlacement(key, f) {
+  const rooms = f.rooms.filter(r => r.indoor);
+  if (!C.constrainFurniture) return [...centroid(rooms[0]?.OUT || [[CX, CY]]).map(Math.round), 0];
+  const it = spec(key), size = itemSize(it), obstacles = editObstacles(f, it, size.h);
+  const fits = p => {
+    const base = editFoot(size, p);
+    return insideF(f, p) && base.every(q => insideF(f, q)) && editOverlaps(obstacles, base).every(o => o <= EDIT_TOL);
+  };
+  const centers = rooms.map(r => [...centroid(r.OUT).map(Math.round), 0]);
+  for (const center of centers) for (const angle of [0, 90]) { const p = [center[0], center[1], angle]; if (fits(p)) return p; }
+  const [x0, y0, x1, y1] = f.bb, step = 6 * U;
+  for (let y = y0 + step / 2; y < y1; y += step) for (let x = x0 + step / 2; x < x1; x += step) {
+    for (const angle of [0, 90]) { const p = [Math.round(x), Math.round(y), angle]; if (fits(p)) return p; }
+  }
+  return null;
+}
+function moveDrag(drag, target) {
+  const {changed, blocked} = movePlacement(drag.key, target);
+  drag.moved ||= changed; drag.blocked = blocked;
+}
+function finishDrag(drag) {
+  if (drag?.moved) commit();
+  if (drag?.blocked) toast('A wall or door blocks that move.');
+}
+
 function canStand(fi, pt, allOpen) {              // clear of walls, doors and furniture by a body's radius, over a floor (holes are drops: tested at the centre only). allOpen: every door open, as the reach test assumes
   const g = walkGeom(fi), f = g.f;
   if (g.holes.some(h => inPoly(pt, h))) return false;
@@ -1038,7 +1191,7 @@ function check(opt = S.opt, withStats = true, fi = S.pf) {
     if (fr > 0) {
       const z = rect(p, -p.w / 2 + tol, p.d / 2 + 0.5, p.w / 2 - tol, p.d / 2 + fr);
       if (z.some(pt => distOut(f, pt) > tol)) say(`${name(p)} has no room in front: it faces a wall`, p.key);
-      else for (const q of floor) if (q !== p && !q.it.tuck && overlap(z, foot(q)) > tol) say(`${name(q)} is in front of the ${name(p).toLowerCase()} (needs ${fmt(fr)} clear)`, q.key, p.key);
+      else for (const q of floor) if (q !== p && (!q.it.tuck || p.it.checkTucked) && overlap(z, foot(q)) > tol) say(`${name(q)} is in front of the ${name(p).toLowerCase()} (needs ${fmt(fr)} clear)`, q.key, p.key);
     }
     if (p.it.type === 'bed') {
       const s = p.it.side ?? 20 * U, free = side => {
@@ -1671,7 +1824,27 @@ const BUILD = {
     }
   },
   wardrobe(g, w, d, h, c, c2, it) {
-    const k = autoKind(c, it); B(g, c, [0, 0, 0], [w, h, d], { k, round: 0.3 * U }); const n = it.doors ?? Math.max(1, Math.round(w / (20 * U)));
+    const k = autoKind(c, it);
+    if (it.style === 'panelled') {
+      const cm = U / 2.54, bodyW = w * 0.88, bodyD = d - 5 * cm, face = bodyD / 2, trim = shade(c, 0.8);
+      B(g, c, [0, 8 * cm, 0], [bodyW, h - 19 * cm, bodyD], { k });
+      for (const x of [-bodyW * 0.42, bodyW * 0.42])
+        for (const z of [-bodyD * 0.37, bodyD * 0.37]) B(g, trim, [x, 0, z], [12 * cm, 9 * cm, 12 * cm], { k, round: 1.2 * cm });
+      B(g, trim, [0, 8 * cm, 0], [w * 0.94, 7 * cm, d - cm], { k, round: 1.2 * cm });
+      B(g, c, [0, h - 17 * cm, 0], [w * 0.92, 7 * cm, d - 2 * cm], { k, round: 1.4 * cm });
+      B(g, trim, [0, h - 10 * cm, 0], [w * 0.97, 6 * cm, d - cm], { k, round: 1.4 * cm });
+      B(g, c, [0, h - 4 * cm, 0], [w, 4 * cm, d], { k, round: 1.1 * cm });
+      const doorW = bodyW * 0.405, doorH = h - 46 * cm;
+      for (const s of [-1, 1]) {
+        const x = s * (doorW + 1.2 * cm) / 2, panel = shade(c, 0.68);
+        B(g, trim, [x, 17 * cm, face + 0.5 * cm], [doorW, doorH, 1.4 * cm], { k, round: 0.4 * cm });
+        B(g, c, [x, 24 * cm, face + 1.15 * cm], [doorW - 12 * cm, doorH - 14 * cm, 1.6 * cm], { k, round: 0.8 * cm });
+        B(g, panel, [x, 27 * cm, face + 1.8 * cm], [doorW - 18 * cm, doorH - 20 * cm, cm], { k, round: 0.6 * cm });
+      }
+      B(g, 0x806959, [2.3 * cm, h * 0.45, face + 1.8 * cm], [2 * cm, 5.5 * cm, cm], MET);
+      return;
+    }
+    B(g, c, [0, 0, 0], [w, h, d], { k, round: 0.3 * U }); const n = it.doors ?? Math.max(1, Math.round(w / (20 * U)));
     for (let q = 1; q < n; q++) B(g, DARK, [-w / 2 + (w * q) / n, 3 * U, d / 2], [0.2 * U, h - 5 * U, 0.2 * U]);
     for (let q = 0; q < n; q++) B(g, it.color2 ? c2 : 0x8d8a84, [-w / 2 + (w * (q + (q % 2 ? 0.1 : 0.9))) / n, h * 0.45, d / 2 + 0.4 * U], [0.6 * U, 10 * U, 0.8 * U], { ...MET, round: 0.25 * U });
   },
@@ -2088,14 +2261,14 @@ function pick(e) {
   ray.setFromCamera(ndc, camera);
   const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
   const hit = ray.intersectObjects(PF().itemsG.children, true).find(h => shown(h.object));
-  const fp = new THREE.Vector3(); ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -PF().elev), fp);
+  const fp = ray.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -PF().elev), new THREE.Vector3());
   return { key: hit?.object.userData.key, floor: fp };
 }
 canvas.addEventListener('pointerdown', e => {
   if (S.ui !== 'edit' || W.on) return;
   if (S.floor === 'all') { drag3 = { none: true, x: e.clientX, y: e.clientY }; return; }
   const { key, floor } = pick(e);
-  if (key && !locked(key)) {
+  if (key && floor && !locked(key)) {
     const pl = cur().place[key]; select(key);
     drag3 = { key, dx: pl[0] - floor.x, dy: pl[1] - floor.z, orig: [...pl], moved: false, id: e.pointerId }; controls.enabled = false; canvas.setPointerCapture(e.pointerId);
   } else drag3 = { none: true, x: e.clientX, y: e.clientY };
@@ -2104,11 +2277,11 @@ for (const ev of ['pointercancel', 'lostpointercapture']) canvas.addEventListene
 canvas.addEventListener('pointermove', e => {
   if (!drag3 || drag3.none) return;
   const { floor } = pick(e); const pl = cur().place[drag3.key];
-  pl[0] = Math.round(floor.x + drag3.dx); pl[1] = Math.round(floor.z + drag3.dy); drag3.moved = true; moved(drag3.key);
+  if (floor) moveDrag(drag3, [Math.round(floor.x + drag3.dx), Math.round(floor.z + drag3.dy), pl[2] || 0]);
 });
 canvas.addEventListener('pointerup', e => {
   if (drag3?.none && Math.hypot(e.clientX - drag3.x, e.clientY - drag3.y) < 4 && S.sel && !doorHit(e.clientX, e.clientY)) select(null);
-  if (drag3 && !drag3.none && drag3.moved) commit();
+  finishDrag(drag3);
   drag3 = null; controls.enabled = true;
 });
 
@@ -2345,6 +2518,44 @@ if (NORTH != null) {
 }
 
 /* ---------- plan (SVG) of the active floor ---------- */
+{
+  const views = $('views'), splitter = $('workspace-splitter'), key = KEY + ':split-plan-width';
+  let share = 50, drag = null;
+  function resizeSplit(value) {
+    share = Math.min(70, Math.max(30, Math.round(value)));
+    views.style.setProperty('--plan-share', share + '%');
+    splitter.setAttribute('aria-valuenow', share);
+    splitter.setAttribute('aria-valuetext', `${share}% floor plan, ${100 - share}% 3D model`);
+  }
+  const saved = store.get(key);
+  resizeSplit(Number.isFinite(saved) ? saved : 50);
+  splitter.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || drag) return;
+    cancelDrags();
+    drag = {id: e.pointerId, start: share};
+    splitter.focus({preventScroll: true}); splitter.setPointerCapture(e.pointerId);
+  });
+  splitter.addEventListener('pointermove', e => {
+    if (drag?.id !== e.pointerId) return;
+    const bounds = views.getBoundingClientRect();
+    if (bounds.width) resizeSplit(100 * (e.clientX - bounds.left) / bounds.width);
+  });
+  splitter.addEventListener('pointerup', e => {
+    if (drag?.id !== e.pointerId) return;
+    drag = null; store.set(key, share);
+  });
+  splitter.addEventListener('lostpointercapture', e => {
+    if (drag?.id !== e.pointerId) return;
+    resizeSplit(drag.start); drag = null;
+  });
+  splitter.addEventListener('dblclick', () => { resizeSplit(50); store.set(key, share); });
+  splitter.addEventListener('keydown', e => {
+    const step = e.shiftKey ? 10 : 2;
+    const target = {ArrowLeft: share - step, ArrowRight: share + step, Home: 30, End: 70}[e.key];
+    if (target == null) return;
+    e.preventDefault(); resizeSplit(target); store.set(key, share);
+  });
+}
 const svg = $('plan'), NS = 'http://www.w3.org/2000/svg';
 function el(tag, attrs, parent) { const x = document.createElementNS(NS, tag); for (const k in attrs) x.setAttribute(k, attrs[k]); parent && parent.appendChild(x); return x; }
 const pts = poly => poly.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
@@ -2393,14 +2604,26 @@ function drawPlan(res = lastCheck) {
   const ps = pieces().sort((a, b) => (isFlat(b.it) - isFlat(a.it)) || (isMounted(a.it) - isMounted(b.it)) || (b.fixed - a.fixed));
   for (const p of ps) {
     const g = el('g', { 'data-key': p.key, style: p.fixed || S.ui !== 'edit' ? '' : 'cursor:grab' }, svg), sel = p.key === S.sel, bad = S.ui === 'edit' && res?.bad.has(p.key);
+    const name = p.it.name || p.key;
+    if (S.ui === 'edit') el('title', {}, g).textContent = name;
     const [c] = p.fixed ? [col(p.it.color)] : colorsOf(p.key);
-    el('polygon', { points: pts(foot(p)), fill: S.white ? '#fff' : mix(c, isFlat(p.it) ? 0.35 : 0.25), 'fill-opacity': isFlat(p.it) ? 0.75 : 0.95,
+    const roundTable = p.it.type === 'table' && p.it.round;
+    const base = foot(p), shape = roundTable ? {cx: p.x, cy: p.y, r: p.w / 2} : {points: pts(base)};
+    el(roundTable ? 'circle' : 'polygon', { ...shape, fill: S.white ? '#fff' : mix(c, isFlat(p.it) ? 0.35 : 0.25), 'fill-opacity': isFlat(p.it) ? 0.75 : 0.95,
       stroke: sel ? acc : bad ? warn : ink, 'stroke-width': FS * (sel ? 0.16 : bad ? 0.13 : 0.05),
       'stroke-dasharray': isMounted(p.it) || p.it.new ? FS * 0.35 : 'none' }, g);
-    if (!isFlat(p.it) && !p.fixed) { const fr = rect(p, -p.w / 2, p.d / 2 - Math.min(p.d * 0.12, 3 * U), p.w / 2, p.d / 2); el('polygon', { points: pts(fr), fill: ink, 'fill-opacity': 0.18 }, g); }
-    const fs = Math.min(FS * (HOUSE ? 0.5 : 0.72), Math.max(p.w, p.d) / 6);
-    const lp = isFlat(p.it) ? rect(p, 0, -p.d / 2 + fs * 1.2, 0, 0)[0] : [p.x, p.y];
-    if (S.ui === 'edit' && fs > FS * 0.25 && !(HOUSE && p.fixed)) { const t = el('text', { x: lp[0], y: lp[1], 'font-size': fs, fill: ink, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'paint-order': 'stroke', stroke: S.white ? '#fff' : mix(c, 0.6), 'stroke-width': fs * 0.25, 'pointer-events': 'none' }, g); t.textContent = p.it.name || p.key; }
+    if (!roundTable && !isFlat(p.it) && !p.fixed) { const fr = rect(p, -p.w / 2, p.d / 2 - Math.min(p.d * 0.12, 3 * U), p.w / 2, p.d / 2); el('polygon', { points: pts(fr), fill: ink, 'fill-opacity': 0.18 }, g); }
+    if (S.ui === 'edit' && !isMounted(p.it) && !(HOUSE && p.fixed)) {
+      const [a, b, d, e] = bbOf(base), vertical = !isFlat(p.it) && e - b > (d - a) * 1.35;
+      const fs = Math.min(FS * 0.62, Math.max(p.w, p.d) / 5), label = p.it.planLabel || name;
+      const length = vertical ? e - b : d - a;
+      if (label.length * fs * 0.54 <= length * 0.94) {
+        const [x, y] = isFlat(p.it) ? rect(p, 0, -p.d / 2 + fs * 1.2, 0, 0)[0] : [p.x, p.y];
+        const t = el('text', { x, y, 'font-size': fs, fill: ink, 'text-anchor': 'middle', 'dominant-baseline': 'middle', 'paint-order': 'stroke', stroke: S.white ? '#fff' : mix(c, 0.6), 'stroke-width': fs * 0.25, 'pointer-events': 'none' }, g);
+        if (vertical) t.setAttribute('transform', `rotate(-90 ${x} ${y})`);
+        t.textContent = label;
+      }
+    }
     if (sel && !p.fixed) {
       const hnd = rect(p, 0, p.d / 2 + FS * 1.3, 0, p.d / 2 + FS * 1.3)[0], base = rect(p, 0, p.d / 2, 0, p.d / 2)[0];
       el('line', { x1: base[0], y1: base[1], x2: hnd[0], y2: hnd[1], stroke: acc, 'stroke-width': FS * 0.08 }, g);
@@ -2411,7 +2634,7 @@ function drawPlan(res = lastCheck) {
     const c = r.label ?? centroid(r.OUT), t = el('text', { x: c[0], y: c[1] - FS * 0.3, 'font-size': FS * 0.8, 'font-weight': 600, fill: ink, 'text-anchor': 'middle', 'paint-order': 'stroke', stroke: css('--bg'), 'stroke-width': FS * 0.25, 'pointer-events': 'none', opacity: 0.85 }, svg);
     t.textContent = r.name; const t2 = el('text', { x: c[0], y: c[1] + FS * 0.6, 'font-size': FS * 0.6, fill: mute, 'text-anchor': 'middle', 'paint-order': 'stroke', stroke: css('--bg'), 'stroke-width': FS * 0.2, 'pointer-events': 'none' }, svg); t2.textContent = area(polyArea(r.OUT));
   }
-  if (S.ui === 'edit') PHOTOS.forEach((ph, i) => {
+  if (S.ui === 'edit' && LAYOUTS[S.opt].photoMarkers !== false) PHOTOS.forEach((ph, i) => {
     if ((FID[ph.floor] ?? 0) !== S.pf) return;
     const c = S.cams[i], a = c.yaw, hf = hfov(i) / 2, L = sz * 0.1, g = el('g', { 'data-photo': i, style: 'cursor:pointer' }, svg);
     const d1 = rotP(0, -L, a - hf), d2 = rotP(0, -L, a + hf);
@@ -2436,12 +2659,18 @@ svg.addEventListener('pointerdown', e => {
 for (const ev of ['pointercancel', 'lostpointercapture']) svg.addEventListener(ev, e => { planTap = null; if (drag2?.id === e.pointerId) cancelDrags(); });
 svg.addEventListener('pointermove', e => {
   if (!drag2) return; const q = svgPt(e), p = cur().place[drag2.key];
-  if (drag2.rot) { let a = Math.atan2(q[0] - p[0], -(q[1] - p[1])) / deg + 180; a = e.shiftKey ? Math.round(a) : Math.round(a / 15) * 15; p[2] = ((a % 360) + 360) % 360; }
-  else { const s = C.units === 'cm' ? 1 : 0.5; p[0] = Math.round((drag2.orig[0] + q[0] - drag2.start[0]) / s) * s; p[1] = Math.round((drag2.orig[1] + q[1] - drag2.start[1]) / s) * s; }
-  drag2.moved = true; moved(drag2.key);
+  if (drag2.rot) {
+    let a = Math.atan2(q[0] - p[0], -(q[1] - p[1])) / deg + 180;
+    a = e.shiftKey ? Math.round(a) : Math.round(a / 15) * 15;
+    moveDrag(drag2, [p[0], p[1], ((a % 360) + 360) % 360]);
+  } else {
+    const s = C.units === 'cm' ? 1 : 0.5;
+    const x = Math.round((drag2.orig[0] + q[0] - drag2.start[0]) / s) * s, y = Math.round((drag2.orig[1] + q[1] - drag2.start[1]) / s) * s;
+    moveDrag(drag2, [x, y, p[2] || 0]);
+  }
 });
 svg.addEventListener('pointerup', e => {
-  if (drag2?.moved) commit(); drag2 = null;
+  finishDrag(drag2); drag2 = null;
   if (planTap && S.ui !== 'edit' && Math.hypot(e.clientX - planTap[0], e.clientY - planTap[1]) < 6) { const pt = svgPt(e), r = PF().rooms.find(q => q.name && inPoly(pt, q.OUT)); if (r) goRoom(r); }
   planTap = null;
 });
@@ -2658,6 +2887,16 @@ function buildFloorTabs() {                       // built once; drawPanel only 
   $('calibrationwrap').hidden = !PHOTOS.length;
 }
 let finFor = null;
+function filterFurniture() {
+  const query = $('outsearch').value.trim().toLowerCase();
+  let matches = 0;
+  for (const b of $('out').children) {
+    b.hidden = !b.textContent.toLowerCase().includes(query);
+    if (!b.hidden) matches++;
+  }
+  $('outempty').hidden = !$('out').children.length || matches > 0;
+}
+$('outsearch').addEventListener('input', () => { $('out').scrollTop = 0; filterFurniture(); });
 function drawPanel(res = lastCheck) { keepFocus(() => {
   document.body.classList.toggle('editing', S.ui === 'edit');
   $('editToggle').textContent = S.ui === 'edit' ? 'Done editing' : 'Edit layout'; $('editToggle').setAttribute('aria-pressed', S.ui === 'edit');
@@ -2695,7 +2934,13 @@ function drawPanel(res = lastCheck) { keepFocus(() => {
     sel.append(box);
   } else { const d = document.createElement('div'); d.className = 'hint'; d.textContent = HOUSE && S.floor === 'all' ? 'Pick a floor above to move furniture on it.' : 'Click a piece in the plan or model to move it. Drag the dot to turn it; R turns 15°, arrows nudge.'; sel.append(d); }
   const outs = STAGING && S.opt >= EMPTY ? [] : Object.keys(ITEMS).filter(k => !cur().place[k] && floorOf(ITEMS[k]) === S.pf), ob = $('out'); ob.textContent = ''; $('outwrap').hidden = !outs.length;
-  for (const k of outs) ob.append(btn('+ ' + (ITEMS[k].name || k), 'add:' + k, () => { const c = centroid(indoor[0]?.OUT || [[CX, CY]]); cur().place[k] = [Math.round(c[0]), Math.round(c[1]), 0]; S.sel = k; commit(k); }));
+  for (const k of outs) ob.append(btn('+ ' + (ITEMS[k].name || k), 'add:' + k, () => {
+    const p = initialEditPlacement(k, f);
+    if (!p) { toast('No room has enough space for this item.'); return; }
+    cur().place[k] = p; S.sel = k; commit(k);
+  }));
+  $('outsearch').hidden = outs.length < 6 && !$('outsearch').value.trim();
+  filterFurniture();
   const finKeyNow = [S.pf, S.opt, S.white].join(':');
   if (finFor !== finKeyNow) {                     // the finish pickers: rebuilt for another floor or option, never while one is being used
     finFor = finKeyNow; const fin = $('finishes'); fin.textContent = '';
@@ -2914,9 +3159,15 @@ function closeMenu(focus) { if ($('morepanel').hidden) return; $('morepanel').hi
 $('morebtn').onclick = () => { const open = $('morepanel').hidden; $('morepanel').hidden = !open; $('morebtn').setAttribute('aria-expanded', String(open)); if (open) $('morepanel').querySelector('button:not([hidden]), input')?.focus(); };
 document.addEventListener('pointerdown', e => { if (!e.target.closest('.menu')) closeMenu(); });
 $('morepanel').addEventListener('click', e => { if (e.target.closest('button') && !e.target.closest('#lightwrap')) closeMenu(); });
-const NARROW = matchMedia('(max-width: 860px)');
-function placeQuick() { for (const id of ['orbit', 'inside', 'walk']) (NARROW.matches ? $('moremobile') : $('quick')).append($(id)); }
-NARROW.addEventListener('change', () => { placeQuick(); render3d(); }); placeQuick();
+const NARROW = matchMedia('(max-width: 860px)'), COMPACT = matchMedia('(max-width: 1120px)');
+function placeQuick() {
+  for (const id of ['orbit', 'inside', 'walk']) {
+    const inMenu = NARROW.matches || (COMPACT.matches && id !== 'walk');
+    $(inMenu ? 'moremobile' : 'quick').append($(id));
+  }
+}
+for (const mq of [NARROW, COMPACT]) mq.addEventListener('change', () => { placeQuick(); render3d(); });
+placeQuick();
 
 /* ---------- actions ---------- */
 function setFloor(i, keepCam) {
@@ -2964,6 +3215,7 @@ function full() { buildAll(); applyExplode(); refresh(); }
 function setLayout(i) {
   if (S.opt === i) return;
   cancelDrags(); S.sel = null;
+  $('outsearch').value = '';
   if (STAGING) {
     if (i === EMPTY && S.ui === 'edit') setUi('explore');
     store.set(KEY + ':staging-layout', i + 1);
@@ -2978,7 +3230,15 @@ function removeSelected() {
   if (cur().rooms) delete cur().rooms[k];
   S.sel = null; commit(k);
 }
-function turn(a) { const p = cur().place[S.sel]; if (!p) return; p[2] = (((p[2] || 0) + a) % 360 + 360) % 360; moved(S.sel); setOutline(); commit(); }
+function applyEditMove(key, target) {
+  const {changed, blocked} = movePlacement(key, target);
+  if (changed) commit();
+  if (blocked) toast('A wall or door blocks that move.');
+}
+function turn(a) {
+  const p = cur().place[S.sel]; if (!p) return;
+  applyEditMove(S.sel, [p[0], p[1], (((p[2] || 0) + a) % 360 + 360) % 360]);
+}
 function cancelDrags() {                          // an interrupted drag puts the piece back where it started
   for (const d of [drag2, drag3]) if (d && !d.none && d.orig && d.moved && cur().place[d.key]) { cur().place[d.key].splice(0, 3, ...d.orig); moved(d.key); }
   drag2 = drag3 = null; controls.enabled = !W.on && !flight;
@@ -3013,7 +3273,7 @@ addEventListener('keydown', e => {
   if (S.ui !== 'edit' || !S.sel || !cur().place[S.sel] || e.target.closest?.('button, a, summary, [tabindex]:not(body)')) return;
   const p = cur().place[S.sel], st = (e.shiftKey ? 6 : 1) * U;
   const mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
-  if (mv) { p[0] = Math.round((p[0] + mv[0]) * 10) / 10; p[1] = Math.round((p[1] + mv[1]) * 10) / 10; moved(S.sel); commit(); e.preventDefault(); }
+  if (mv) { applyEditMove(S.sel, [Math.round((p[0] + mv[0]) * 10) / 10, Math.round((p[1] + mv[1]) * 10) / 10, p[2] || 0]); e.preventDefault(); }
   else if (e.key === 'r' || e.key === 'R') turn(e.shiftKey ? -15 : 15);
   else if (e.key === 'Delete' || e.key === 'Backspace') removeSelected();
 });
