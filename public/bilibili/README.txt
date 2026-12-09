@@ -1,4 +1,4 @@
-Upload this folder as it is: index.html is the page, photos/ holds the 18 images (and models/ any furniture models) it uses.
+Upload this folder as it is: index.html is the page, photos/ holds the 22 images (and models/ any furniture models) it uses.
 
 - Keep the folder together. Every path in the page is relative (photos/...), so it works in any folder on any host,
   or opened straight from disk.

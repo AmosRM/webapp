@@ -8,9 +8,9 @@
  },
  "files": [
   {
-   "bytes": 295742,
+   "bytes": 316840,
    "path": "index.html",
-   "sha256": "79e458aa9af8bb5bd482810514cdc31067d425dfa5e7c0c9ae6a9a0e39f486d0"
+   "sha256": "f1c1181da7227789a5d2c03b9ba37dcf37803c677678e37ad9ac552985aaf0e4"
   },
   {
    "bytes": 39024,
@@ -101,6 +101,26 @@
    "bytes": 280677,
    "path": "photos/WhatsApp Image 2026-12-04 at 10.15.51.jpeg",
    "sha256": "ae891a882dd523426f97d7c6889d62f16e9f6fae092a3db2e2ff0d08634c8a31"
+  },
+  {
+   "bytes": 114851,
+   "path": "photos/living-daylight.png",
+   "sha256": "7e494ef13e259bc95b461478202f83886d92f140622db1f5411f57e820cb7043"
+  },
+  {
+   "bytes": 101282,
+   "path": "photos/patio-facade.jpg",
+   "sha256": "6b094ccc568f4056a1082ba40dceacce24dd1f57a565eb24bdef81a537875f11"
+  },
+  {
+   "bytes": 45786,
+   "path": "photos/sofa-upholstery.jpg",
+   "sha256": "d0d5c972fe29a3eea105717913e3c3e495e6a7500a8800fdc650487800591d30"
+  },
+  {
+   "bytes": 4575,
+   "path": "photos/tv-reflection.jpg",
+   "sha256": "133a0c6d30af1e41e7bcdf82d486555fb420902ae3f5da8b755a8c39d3ef7bbf"
   }
  ],
  "room": "Bilibili",
@@ -122,6 +142,10 @@
   "photos/WhatsApp Image 2026-12-04 at 10.15.50.jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.50.jpeg",
   "photos/WhatsApp Image 2026-12-04 at 10.15.51 (1).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.51 (1).jpeg",
   "photos/WhatsApp Image 2026-12-04 at 10.15.51 (2).jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.51 (2).jpeg",
-  "photos/WhatsApp Image 2026-12-04 at 10.15.51.jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.51.jpeg"
+  "photos/WhatsApp Image 2026-12-04 at 10.15.51.jpeg": "Bilibili/WhatsApp Image 2026-12-04 at 10.15.51.jpeg",
+  "photos/living-daylight.png": "Bilibili/living-daylight.png",
+  "photos/patio-facade.jpg": "Bilibili/patio-facade.jpg",
+  "photos/sofa-upholstery.jpg": "Bilibili/sofa-upholstery.jpg",
+  "photos/tv-reflection.jpg": "Bilibili/tv-reflection.jpg"
  }
 }
