@@ -56,6 +56,11 @@ main { position:relative; display:flex; flex-direction:column; min-width:0; min-
 #toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 25px; min-height:72px; padding:12px 22px; border-bottom:1px solid var(--line); background:var(--panel); }
 #stagingbar { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; padding:8px 22px; border-bottom:1px solid var(--line); background:var(--panel); }
 #stagingbar button { min-height:36px; }
+#layoutbar { display:flex; align-items:center; flex-wrap:wrap; gap:8px 12px; padding:8px 22px; border-bottom:1px solid var(--line); background:var(--panel); }
+#layoutseg { background:var(--bg); border-radius:8px; padding:3px; }
+#layoutseg button { min-height:36px; padding-inline:14px; border-color:transparent; font-size:13px; }
+#layoutseg button.on { box-shadow:0 1px 5px rgba(0,0,0,.1); }
+#layoutbar[hidden] { display:none; }
 #stagingbar #addPersonal { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
 #furnitureDlg { width:min(500px,94vw); }
 #furnitureDlg h2 { margin:0 38px 14px 0; }
@@ -249,7 +254,7 @@ body:not(.live) #toolbar, body:not(.live) #editToggle { opacity:.55; }
 
 /* a photo on its own (#photo=N&bare) */
 body.bare #app { display:block; }
-body.bare #sitehead, body.bare #explorepanel, body.bare #editpanel, body.bare #toolbar, body.bare #stagingbar, body.bare #views, body.bare #pbar { display:none; }
+body.bare #sitehead, body.bare #explorepanel, body.bare #editpanel, body.bare #toolbar, body.bare #stagingbar, body.bare #layoutbar, body.bare #views, body.bare #pbar { display:none; }
 body.bare #workspace, body.bare main { display:block; height:100dvh; }
 body.bare #photoview { position:fixed; }
 body.bare #stage { background:#000; }
@@ -298,6 +303,10 @@ body.bare #stage { background:#000; }
   #toolbar { flex-wrap:nowrap; flex-direction:column; align-items:stretch; gap:8px; min-height:0; padding:8px 12px; }
   #stagingbar { padding:6px 12px; }
   #stagingbar button { padding-inline:8px; }
+  #layoutbar { padding:6px 12px; }
+  #layoutseg { display:flex; flex:1; }
+  #layoutseg button { flex:1; padding-inline:8px; }
+  #layouthint { display:none; }
   .floor-nav, .view-nav { width:100%; }
   .view-nav { justify-content:flex-start; flex-wrap:nowrap; }
   .toolbar-label { display:none; }
@@ -349,6 +358,7 @@ body.bare #stage { background:#000; }
       <div class="seg" id="stagingtabs" role="group" aria-label="House layout"></div>
       <button id="addPersonal" type="button">My furniture</button>
     </div>
+    <div id="layoutbar" hidden><span class="toolbar-label" id="layoutlabel">LAYOUT</span><div class="seg" id="layoutseg" role="group" aria-labelledby="layoutlabel"></div><span class="hint" id="layouthint">Press L to switch</span></div>
     <div id="toolbar">
       <div class="floor-nav"><span class="toolbar-label" id="floorlabel">EXPLORE</span><div class="seg" id="floorseg" role="group" aria-labelledby="floorlabel"></div></div>
       <div class="view-nav">
@@ -478,6 +488,7 @@ var CONFIG = {
   presentation: {
     intro: 'A model of the De Bleke apartment with the family’s furniture layouts.',
     plinth: true,
+    layoutSwitch: [{layout: 1, label: 'Base · current'}, {layout: 3, label: 'Family request'}],
     coverPhoto: 'photos/WhatsApp Image 2026-12-04 at 10.15.45.jpeg',
     comparisonPhotos: [0, 2, 4],
     featuredPhotos: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15],
@@ -869,6 +880,7 @@ function wallPieces(f, r, i) {
 /* ---------- state ---------- */
 const ITEMS = C.items || {}, LAYOUTS = C.layouts?.length ? [...C.layouts] : [{ name: 'Layout', place: {} }];
 const STAGING = C.staging, EMPTY = LAYOUTS.length, PERSONAL = EMPTY + 1;
+const QUICK = STAGING ? [] : (C.presentation?.layoutSwitch || []).map(q => ({ i: (q.layout ?? q) - 1, label: q.label })).filter(q => LAYOUTS[q.i]);
 const API = '/api/furniture', PERSONAL_ID = /^personal-[0-9a-f]{32}$/;
 const libraryKey = KEY + ':furniture-library';
 const retained = Object.fromEntries((STAGING?.retain || []).filter(k => ITEMS[k] && LAYOUTS[0].place[k]).map(k => [k, LAYOUTS[0].place[k]]));
@@ -3264,6 +3276,8 @@ function buildFloorTabs() {                       // built once; drawPanel only 
   $('stagingbar').hidden = !STAGING;
   $('tabs').hidden = !!STAGING;
   LAYOUTS.forEach((L, i) => options.append(btn(STAGING && i === 0 ? 'As Styled' : L.name || 'Option ' + (i + 1), 'tab:' + i, () => setLayout(i))));
+  $('layoutbar').hidden = QUICK.length < 2;       // presentation.layoutSwitch: the layouts worth flipping between, one click (or L) apart in every view
+  QUICK.forEach(q => { const b = btn(q.label || LAYOUTS[q.i].name || 'Option ' + (q.i + 1), 'quick:' + q.i, () => setLayout(q.i)); b.title = LAYOUTS[q.i].note || ''; $('layoutseg').append(b); });
   PHOTOS.forEach((p, i) => $('editphotos').append(btn(p.label || `Photo ${i + 1}`, 'ephoto:' + i, () => openPhoto(i))));
   $('calibrationwrap').hidden = !PHOTOS.length;
 }
@@ -3291,6 +3305,7 @@ function drawPanel(res = lastCheck) { keepFocus(() => {
   $('cut').hidden = !(HOUSE && S.floor !== 'all'); $('cut').classList.toggle('on', S.cut); $('cut').setAttribute('aria-pressed', S.cut);
   $('white').classList.toggle('on', S.white); $('white').setAttribute('aria-pressed', S.white);
   [...$(STAGING ? 'stagingtabs' : 'tabs').children].forEach((b, i) => { b.classList.toggle('on', i === S.opt); b.setAttribute('aria-pressed', i === S.opt); });
+  [...$('layoutseg').children].forEach((b, n) => { const on = QUICK[n].i === S.opt; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
   $('note').textContent = LAYOUTS[S.opt].note || '';
   $('checkhead').textContent = HOUSE ? `Spatial checks · ${f.name}` : 'Spatial checks';
   const ul = $('checks'); ul.textContent = '';
@@ -3613,6 +3628,8 @@ function setLayout(i) {
   if (STAGING) {
     if (i === EMPTY && S.ui === 'edit') setUi('explore');
     store.set(KEY + ':staging-layout', i + 1);
+  }
+  if (STAGING || QUICK.length) {
     const hash = new URLSearchParams(location.hash.slice(1));
     if (hash.has('layout')) { hash.set('layout', i + 1); history.replaceState(null, '', '#' + hash); }
   }
@@ -3663,6 +3680,7 @@ addEventListener('keydown', e => {
     return;
   }
   if (typing || e.target.closest?.('#divider')) return;
+  if (QUICK.length > 1 && (e.key === 'l' || e.key === 'L') && !e.metaKey && !e.ctrlKey && !e.altKey) { setLayout(QUICK[(QUICK.findIndex(q => q.i === S.opt) + 1) % QUICK.length].i); e.preventDefault(); return; }
   if (TOUR.on && S.photo == null && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !e.target.closest?.('#floorseg, #tabs, #viewseg')) { e.key === 'ArrowRight' ? $('tournext').click() : $('tourprev').click(); e.preventDefault(); return; }
   if (S.ui !== 'edit' || !S.sel || !cur().place[S.sel] || e.target.closest?.('button, a, summary, [tabindex]:not(body)')) return;
   const p = cur().place[S.sel], st = (e.shiftKey ? 6 : 1) * U;
